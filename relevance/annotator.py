@@ -1,15 +1,24 @@
 import streamlit as st
 import pandas as pd
+from pathlib import Path
 
+OUTPUT_DIR = Path("data/titles_labeled.csv")
 INPUT = "data/titles_weak_labels.csv"
 OUTPUT = "data/titles_labeled.csv"
 
-df = pd.read_csv(INPUT)
+if OUTPUT_DIR.exists():
+    # Continue previous annotation session
+    df = pd.read_csv(OUTPUT)
+else:
+    df = pd.read_csv(INPUT)
+    df["label"] = None  # initialize label column
+    df.to_csv(OUTPUT, index=False)
 
 st.title("Title Relevance Annotation Tool")
 
 if "idx" not in st.session_state:
-    st.session_state.idx = 0
+    unlabeled_rows = df[df["label"].isna()].index
+    st.session_state.idx = unlabeled_rows[0] if len(unlabeled_rows) > 0 else len(df)
 
 i = st.session_state.idx
 
